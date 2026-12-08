@@ -13,9 +13,9 @@ The daemon reads three optional environment variables at startup to tune how the
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `REACHY_MINI_TRACKING_P` | `0.15` | Fraction of the remaining angle error closed each 50 Hz control tick, in (0, 1]. |
-| `REACHY_MINI_TRACKING_MAX_DPS` | `90` | Maximum head turn speed while tracking, in degrees per second. |
-| `REACHY_MINI_TRACKING_LOST_S` | `2.0` | Seconds without a detected face before the head recenters. |
+| `REACHY_MINI_TRACKING_P` | `0.15` | Fraction of the remaining angle error closed each 50 Hz control tick, in (0, 1]. It also sets how fast tracking hands the head back after a recentre; at `1` the hand-back is instant. |
+| `REACHY_MINI_TRACKING_MAX_DPS` | `90` | Maximum head turn speed while tracking, in degrees per second, > 0. |
+| `REACHY_MINI_TRACKING_LOST_S` | `2.0` | Seconds without a detected face before the head recenters, > 0. |
 
 <literalinclude>
 {"path": "../../../examples/head_tracking.py",

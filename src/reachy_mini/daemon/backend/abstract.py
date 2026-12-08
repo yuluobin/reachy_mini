@@ -67,7 +67,7 @@ _TRACKING_PITCH_TRIM_RAD = float(np.radians(15.0))
 def _env_float(
     name: str, default: float, logger: logging.Logger, maximum: float = math.inf
 ) -> float:
-    """Read a float in (0, maximum] from the environment, else keep the default."""
+    """Read a finite float in (0, maximum] from the environment, else keep the default."""
     raw = os.environ.get(name)
     if raw is None:
         return default
@@ -75,7 +75,7 @@ def _env_float(
         value = float(raw)
     except ValueError:
         value = math.nan
-    if 0.0 < value <= maximum:
+    if math.isfinite(value) and 0.0 < value <= maximum:
         return value
     logger.warning(
         "Ignoring %s=%r: expected a number in (0, %s]; using %s",

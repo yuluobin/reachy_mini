@@ -435,8 +435,9 @@ def test_tracking_constants_read_from_environment(
 def test_invalid_tracking_constant_keeps_default(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
-    """A malformed or non-positive value is ignored with a warning."""
+    """A malformed, non-positive or infinite value is ignored with a warning."""
     monkeypatch.setenv("REACHY_MINI_TRACKING_P", "fast")
+    monkeypatch.setenv("REACHY_MINI_TRACKING_MAX_DPS", "inf")
     monkeypatch.setenv("REACHY_MINI_TRACKING_LOST_S", "-1")
 
     backend = _make_backend()
@@ -444,5 +445,6 @@ def test_invalid_tracking_constant_keeps_default(
     assert backend._tracking_p == 0.15
     assert backend._tracking_max_step_rad == pytest.approx(np.radians(1.8))
     assert backend._tracking_lost_timeout == 2.0
-    assert "REACHY_MINI_TRACKING_P" in caplog.text
+    assert "REACHY_MINI_TRACKING_P=" in caplog.text
+    assert "REACHY_MINI_TRACKING_MAX_DPS" in caplog.text
     assert "REACHY_MINI_TRACKING_LOST_S" in caplog.text

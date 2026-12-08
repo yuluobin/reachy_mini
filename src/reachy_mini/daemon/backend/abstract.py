@@ -130,6 +130,30 @@ from reachy_mini.vision.face_tracking import FaceTracker
 # speaking to it.
 _TRACKING_PITCH_TRIM_RAD = float(np.radians(15.0))
 
+
+def _env_float(
+    name: str, default: float, logger: logging.Logger, maximum: float = math.inf
+) -> float:
+    """Read a finite float in (0, maximum] from the environment, else keep the default."""
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    try:
+        value = float(raw)
+    except ValueError:
+        value = math.nan
+    if math.isfinite(value) and 0.0 < value <= maximum:
+        return value
+    logger.warning(
+        "Ignoring %s=%r: expected a number in (0, %s]; using %s",
+        name,
+        raw,
+        maximum,
+        default,
+    )
+    return default
+
+
 # Set while a play_move runs, so a nested play_move (the initial goto) can tell
 # itself apart from a sibling task re-entering the RLock on the same loop.
 _IN_MOVE: contextvars.ContextVar[bool] = contextvars.ContextVar(
@@ -353,10 +377,18 @@ class Backend:
         # Aim servo: each control tick moves the aim angles by
         # clip(p * error, +/-max_step) toward the latest absolute target angles
         # published by the detector thread. p is main's former easing constant;
-        # max_step is a per-tick velocity limit (~90 deg/s at 50 Hz).
-        self._tracking_p = 0.15
-        self._tracking_max_step_rad = float(np.radians(1.8))
-        self._tracking_lost_timeout = 2.0
+        # max_step is a per-tick velocity limit (~90 deg/s at 50 Hz). All three
+        # can be tuned with the REACHY_MINI_TRACKING_* environment variables.
+        self._tracking_p = _env_float(
+            "REACHY_MINI_TRACKING_P", 0.15, self.logger, maximum=1.0
+        )
+        self._tracking_max_step_rad = float(
+            np.radians(_env_float("REACHY_MINI_TRACKING_MAX_DPS", 90.0, self.logger))
+            / 50.0
+        )
+        self._tracking_lost_timeout = _env_float(
+            "REACHY_MINI_TRACKING_LOST_S", 2.0, self.logger
+        )
         self._tracking_aim: Annotated[NDArray[np.float64], (4, 4)] | None = None
         self._tracking_aim_rpy: tuple[float, float, float] | None = None
         self._tracking_target_rpy: tuple[float, float, float] | None = None

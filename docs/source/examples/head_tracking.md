@@ -9,6 +9,14 @@ python head_tracking.py
 
 `start_head_tracking(weight=...)` accepts a blend factor: `1.0` lets tracking own the head, `0.0` pauses detection (freeing the head and CPU) without stopping the tracker — useful to hand the head back to an application between conversation turns.
 
+The daemon reads three optional environment variables at startup to tune how the head follows the face (an invalid value logs a warning and keeps the default):
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `REACHY_MINI_TRACKING_P` | `0.15` | Fraction of the remaining angle error closed each 50 Hz control tick, in (0, 1]. |
+| `REACHY_MINI_TRACKING_MAX_DPS` | `90` | Maximum head turn speed while tracking, in degrees per second. |
+| `REACHY_MINI_TRACKING_LOST_S` | `2.0` | Seconds without a detected face before the head recenters. |
+
 <literalinclude>
 {"path": "../../../examples/head_tracking.py",
 "language": "python",
